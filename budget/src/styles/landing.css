@@ -1,0 +1,674 @@
+/* ==========================================================
+   Minimal Illustration-Based Landing Page & Animations
+   Personal Expense Tracker
+   ========================================================== */
+
+.landing-page {
+  min-height: 100vh;
+  background-color: #ffffff;
+  color: #141414;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+
+.landing-hero-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* ==========================================================
+   1. Minimal Top Navigation + Entrance
+   ========================================================== */
+.landing-nav {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.landing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  text-decoration: none;
+  animation: fadeSlideDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.02s both;
+}
+
+.landing-brand-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: #eff6ff;
+  border: 1px solid #dbeafe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  overflow: hidden;
+}
+
+.landing-brand-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.landing-brand-name {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #141414;
+  letter-spacing: -0.02em;
+}
+
+.landing-nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  animation: fadeSlideDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.landing-btn-login {
+  padding: 0.48rem 1.05rem;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  border: 1.5px solid #2563eb;
+  color: #2563eb;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.landing-btn-login:hover {
+  background-color: #eff6ff;
+  transform: translateY(-1px);
+}
+
+.landing-btn-signup {
+  padding: 0.5rem 1.1rem;
+  border-radius: 9999px;
+  background-color: #2563eb;
+  border: 1.5px solid #2563eb;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.landing-btn-signup:hover {
+  background-color: #1d4ed8;
+  border-color: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+/* ==========================================================
+   2. Main Centered Hero + Word-by-Word Text Animations
+   ========================================================== */
+.landing-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.5rem 1.5rem 1rem;
+  max-width: 820px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.landing-heading {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.85rem, 4.1vw, 2.95rem);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+  color: #141414;
+  margin-bottom: 0.85rem;
+}
+
+.hero-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(14px);
+  animation: wordReveal 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.landing-description {
+  font-size: clamp(0.92rem, 1.5vw, 1.02rem);
+  line-height: 1.55;
+  color: #2e2e2e;
+  max-width: 490px;
+  margin: 0 auto 1.25rem;
+  animation: fadeSlideUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.58s both;
+}
+
+.landing-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.68rem 1.65rem;
+  border-radius: 13px;
+  background-color: #61a6fa;
+  color: #111827;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: none;
+  box-shadow: 0 4px 14px rgba(97, 166, 250, 0.28);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, box-shadow 0.22s ease;
+  animation: ctaPopIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.72s both;
+}
+
+.landing-cta-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  background-color: #4d98f7;
+  box-shadow: 0 10px 22px rgba(77, 152, 247, 0.36);
+}
+
+.landing-cta-btn:active {
+  transform: translateY(0) scale(0.99);
+}
+
+/* ==========================================================
+   3. Three Characters & Floating Money Animations
+   ========================================================== */
+.landing-illustration-wrap {
+  width: 100%;
+  max-width: 440px;
+  margin: 1.25rem auto 0;
+  display: flex;
+  justify-content: center;
+}
+
+.landing-illustration-svg {
+  width: 100%;
+  max-height: 29vh;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+/* Staggered Character Entrances */
+.char-enter {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.char-enter-1 {
+  animation: charEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.82s both;
+}
+
+.char-enter-2 {
+  animation: charEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.94s both;
+}
+
+.char-enter-3 {
+  animation: charEnter 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.06s both;
+}
+
+/* Independent Character Body Movements */
+.char-body-1 {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: charFloatGentle 4.1s ease-in-out 1.4s infinite;
+}
+
+.char-body-2 {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: charFloatGentle 3.7s ease-in-out 1.6s infinite;
+}
+
+.char-body-3 {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: charBounceCelebrate 3.9s ease-in-out 1.8s infinite;
+}
+
+/* Natural Eye Blinking */
+.char-eyes {
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+
+.char-eyes-1 {
+  animation: eyeBlink 4.8s ease-in-out 1.8s infinite;
+}
+
+.char-eyes-2 {
+  animation: eyeBlink 5.4s ease-in-out 2.5s infinite;
+}
+
+.char-eyes-3 {
+  animation: eyeBlink 4.4s ease-in-out 2.1s infinite;
+}
+
+/* Character Props & Hands */
+.char-laptop {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: propTilt 3.2s ease-in-out 1.5s infinite;
+}
+
+.char-calculator {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: calcMove 2.9s ease-in-out 1.7s infinite;
+}
+
+.char-wave-arm {
+  transform-box: fill-box;
+  transform-origin: left bottom;
+  animation: armWave 2.6s ease-in-out 1.6s infinite;
+}
+
+.char-wallet {
+  transform-box: fill-box;
+  transform-origin: center center;
+  animation: walletCelebrate 3.3s ease-in-out 1.9s infinite;
+}
+
+/* Floating Money Elements Layer */
+.money-elements-layer {
+  animation: fadeOnly 0.7s ease-out 1.15s both;
+}
+
+.money-float {
+  transform-box: fill-box;
+  transform-origin: center center;
+}
+
+.money-coin-1 {
+  animation: coinFloat 3.6s ease-in-out 1.2s infinite;
+}
+
+.money-coin-2 {
+  animation: coinFloat 4.2s ease-in-out 1.7s infinite;
+}
+
+.money-rupee-1 {
+  animation: rupeeDrift 5s ease-in-out 1.4s infinite;
+}
+
+.money-rupee-2 {
+  animation: rupeeDrift 4.6s ease-in-out 2s infinite;
+}
+
+.money-note-1 {
+  animation: noteFloatRotate 4.8s ease-in-out 1.3s infinite;
+}
+
+.money-note-2 {
+  animation: noteFloatRotateAlt 5.2s ease-in-out 1.8s infinite;
+}
+
+.money-saving-icon {
+  animation: coinFloat 4s ease-in-out 1.6s infinite;
+}
+
+/* ==========================================================
+   4. Scroll-Revealed Features Section (Below the Fold)
+   ========================================================== */
+.landing-features {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 4.5rem 1.5rem 5rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.landing-features-header {
+  text-align: center;
+  margin-bottom: 2.75rem;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease-out, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.landing-features.is-visible .landing-features-header {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.landing-features-title {
+  font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+  font-weight: 800;
+  color: #141414;
+  margin-bottom: 0.6rem;
+}
+
+.landing-features-subtitle {
+  font-size: 0.98rem;
+  color: #4b5563;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.landing-features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.landing-feature-card {
+  background-color: #ffffff;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 1.65rem 1.5rem;
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.55s ease-out,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.landing-features.is-visible .landing-feature-card {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.landing-features.is-visible .landing-feature-card:nth-child(1) {
+  transition-delay: 0.1s;
+}
+
+.landing-features.is-visible .landing-feature-card:nth-child(2) {
+  transition-delay: 0.22s;
+}
+
+.landing-features.is-visible .landing-feature-card:nth-child(3) {
+  transition-delay: 0.34s;
+}
+
+.landing-feature-card:hover {
+  transform: translateY(-4px);
+  border-color: #93c5fd;
+  box-shadow: 0 12px 24px -8px rgba(37, 99, 235, 0.12);
+}
+
+.landing-feature-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background-color: #eff6ff;
+  color: #2563eb;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}
+
+.landing-feature-card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #141414;
+  margin-bottom: 0.45rem;
+}
+
+.landing-feature-card p {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #4b5563;
+}
+
+/* ==========================================================
+   Keyframes
+   ========================================================== */
+@keyframes fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes wordReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ctaPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes charEnter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeOnly {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes charFloatGentle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes charBounceCelebrate {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes eyeBlink {
+  0%,
+  44%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes propTilt {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-2.5deg) translateY(-2px);
+  }
+}
+
+@keyframes calcMove {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(2deg);
+  }
+}
+
+@keyframes armWave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes walletCelebrate {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+}
+
+@keyframes coinFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes rupeeDrift {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-7px) scale(1.06);
+  }
+}
+
+@keyframes noteFloatRotate {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-7px) rotate(4deg);
+  }
+}
+
+@keyframes noteFloatRotateAlt {
+  0%,
+  100% {
+    transform: translateY(0) rotate(3deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(-4deg);
+  }
+}
+
+/* ==========================================================
+   Responsive
+   ========================================================== */
+@media (max-width: 768px) {
+  .landing-features-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing-nav {
+    padding: 0.9rem 1.125rem;
+  }
+
+  .landing-brand-name {
+    font-size: 0.95rem;
+  }
+
+  .landing-btn-login,
+  .landing-btn-signup {
+    padding: 0.42rem 0.85rem;
+    font-size: 0.8rem;
+  }
+
+  .landing-hero {
+    padding: 1rem 1.125rem 1.25rem;
+  }
+
+  .landing-illustration-wrap {
+    max-width: 100%;
+    margin-top: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-brand,
+  .landing-nav-actions,
+  .hero-word,
+  .landing-description,
+  .landing-cta-btn,
+  .char-enter-1,
+  .char-enter-2,
+  .char-enter-3,
+  .char-body-1,
+  .char-body-2,
+  .char-body-3,
+  .char-eyes-1,
+  .char-eyes-2,
+  .char-eyes-3,
+  .char-laptop,
+  .char-calculator,
+  .char-wave-arm,
+  .char-wallet,
+  .money-elements-layer,
+  .money-coin-1,
+  .money-coin-2,
+  .money-rupee-1,
+  .money-rupee-2,
+  .money-note-1,
+  .money-note-2,
+  .money-saving-icon {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .landing-features-header,
+  .landing-feature-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
