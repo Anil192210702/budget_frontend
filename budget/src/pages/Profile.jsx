@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Camera, Save, Lock, Trash2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
+import { validatePhone, validateUsername } from '../utils/validation';
 
 function getInitials(name) {
   if (!name) return 'U';
@@ -65,17 +66,11 @@ export default function Profile() {
     e.preventDefault();
     const nextErrors = {};
 
-    if (!fullName.trim()) {
-      nextErrors.fullName = 'Full name cannot be empty.';
-    } else if (fullName.trim().length < 2) {
-      nextErrors.fullName = 'Full name must be at least 2 characters.';
-    }
+    const nameErr = validateUsername(fullName);
+    if (nameErr) nextErrors.fullName = nameErr;
 
-    if (!phone.trim()) {
-      nextErrors.phone = 'Phone number is required.';
-    } else if (!/^[+\d\s()-]{7,18}$/.test(phone.trim())) {
-      nextErrors.phone = 'Please enter a valid phone number.';
-    }
+    const phoneErr = validatePhone(phone);
+    if (phoneErr) nextErrors.phone = phoneErr;
 
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
@@ -84,7 +79,11 @@ export default function Profile() {
     }
 
     setIsSaving(true);
-    const result = await updateProfile({ fullName, phone, avatar });
+    const result = await updateProfile({
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      avatar,
+    });
     setIsSaving(false);
 
     if (result.success) {
@@ -173,11 +172,17 @@ export default function Profile() {
                 id="profile-name"
                 type="text"
                 className={`form-input ${errors.fullName ? 'error' : ''}`}
-                placeholder="Enter your full name"
+                placeholder="Enter username (letters, numbers, _, -)"
                 value={fullName}
+                onBlur={() =>
+                  setErrors((p) => ({ ...p, fullName: validateUsername(fullName) }))
+                }
                 onChange={(e) => {
-                  setFullName(e.target.value);
-                  if (errors.fullName) setErrors((p) => ({ ...p, fullName: '' }));
+                  const val = e.target.value;
+                  setFullName(val);
+                  if (errors.fullName) {
+                    setErrors((p) => ({ ...p, fullName: validateUsername(val) }));
+                  }
                 }}
               />
               {errors.fullName && <span className="form-error">{errors.fullName}</span>}
@@ -210,12 +215,20 @@ export default function Profile() {
               <input
                 id="profile-phone"
                 type="tel"
+                inputMode="numeric"
+                maxLength={10}
                 className={`form-input ${errors.phone ? 'error' : ''}`}
-                placeholder="Enter phone number"
+                placeholder="10-digit mobile (6-9...)"
                 value={phone}
+                onBlur={() =>
+                  setErrors((p) => ({ ...p, phone: validatePhone(phone) }))
+                }
                 onChange={(e) => {
-                  setPhone(e.target.value);
-                  if (errors.phone) setErrors((p) => ({ ...p, phone: '' }));
+                  const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
+                  setPhone(digits);
+                  if (errors.phone) {
+                    setErrors((p) => ({ ...p, phone: validatePhone(digits) }));
+                  }
                 }}
               />
               {errors.phone && <span className="form-error">{errors.phone}</span>}
