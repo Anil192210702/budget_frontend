@@ -20,7 +20,7 @@ export default function Notification() {
           <span style={{ flexShrink: 0, marginTop: '1px' }}>
             {ICONS[item.type] || ICONS.info}
           </span>
-          <span style={{ flex: 1 }}>{item.message}</span>
+          <span className="toast-message">{item.message}</span>
           <button
             type="button"
             className="toast-close"

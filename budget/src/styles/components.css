@@ -251,7 +251,8 @@
 }
 
 .form-input.has-right-icon {
-  padding-right: 2.5rem;
+  padding-right: 2.75rem;
+  text-overflow: ellipsis;
 }
 
 .form-input:focus,
@@ -661,6 +662,8 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
+  width: 100%;
+  max-width: 100%;
   padding: 0.875rem 1rem;
   border-radius: var(--radius-md);
   background-color: var(--bg-card);
@@ -669,6 +672,13 @@
   color: var(--text-dark);
   font-size: 0.875rem;
   font-weight: 500;
+}
+
+.toast-message {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .toast.success {
@@ -688,6 +698,7 @@
 }
 
 .toast-close {
+  flex-shrink: 0;
   margin-left: auto;
   background: transparent;
   border: none;

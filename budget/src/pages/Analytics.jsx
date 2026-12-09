@@ -102,7 +102,6 @@ export default function Analytics() {
         <div className="page-header-actions">
           <select
             className="form-select"
-            style={{ width: 'auto', minWidth: '145px' }}
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(e.target.value)}
             aria-label="Filter by Month"
@@ -117,7 +116,6 @@ export default function Analytics() {
 
           <select
             className="form-select"
-            style={{ width: 'auto', minWidth: '100px' }}
             value={selectedYear}
             onChange={(e) => setSelectedYear(Number(e.target.value))}
             aria-label="Filter by Year"
@@ -131,7 +129,6 @@ export default function Analytics() {
 
           <select
             className="form-select"
-            style={{ width: 'auto', minWidth: '150px' }}
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             aria-label="Filter by Category"

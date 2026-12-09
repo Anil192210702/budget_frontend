@@ -274,7 +274,7 @@ export default function Signup() {
                   className={`form-input has-left-icon has-right-icon ${
                     errors.password ? 'error' : ''
                   }`}
-                  placeholder="Min. 8 chars (A-Z, a-z, 0-9)"
+                  placeholder="Min. 8 chars"
                   value={formData.password}
                   onFocus={() => setFocusedField('password')}
                   onBlur={() => handleFieldBlur('password')}

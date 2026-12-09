@@ -180,7 +180,6 @@ export default function Dashboard() {
         <div className="page-header-actions">
           <select
             className="form-select"
-            style={{ width: 'auto', minWidth: '140px' }}
             value={selectedMonth}
             onChange={(e) => setSelectedMonth(Number(e.target.value))}
             aria-label="Select Month"
@@ -194,7 +193,6 @@ export default function Dashboard() {
 
           <select
             className="form-select"
-            style={{ width: 'auto', minWidth: '100px' }}
             value={selectedYear}
             onChange={(e) => setSelectedYear(Number(e.target.value))}
             aria-label="Select Year"
