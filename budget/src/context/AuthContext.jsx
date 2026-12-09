@@ -91,6 +91,7 @@ export function AuthProvider({ children }) {
       return {
         success: false,
         error: res.error || 'Registration failed. Please check your details.',
+        data: res.data,
       };
     }
 

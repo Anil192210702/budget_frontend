@@ -134,7 +134,22 @@ export default function Signup() {
     setIsSubmitting(false);
 
     if (!result.success) {
-      setErrors((prev) => ({ ...prev, email: result.error }));
+      const fieldErrors = {};
+      const errData = result.data;
+      if (errData && typeof errData === 'object') {
+        const formatErr = (val) => (Array.isArray(val) ? val.join(' ') : String(val));
+        if (errData.username) fieldErrors.fullName = formatErr(errData.username);
+        if (errData.phone) fieldErrors.phone = formatErr(errData.phone);
+        if (errData.email) fieldErrors.email = formatErr(errData.email);
+        if (errData.password) fieldErrors.password = formatErr(errData.password);
+        if (errData.confirm_password) {
+          fieldErrors.confirmPassword = formatErr(errData.confirm_password);
+        }
+      }
+      if (Object.keys(fieldErrors).length === 0) {
+        fieldErrors.form = result.error;
+      }
+      setErrors((prev) => ({ ...prev, ...fieldErrors }));
       showNotification(result.error, 'error');
       return;
     }
@@ -172,6 +187,12 @@ export default function Signup() {
             Get started with smarter money management.
           </p>
         </div>
+
+        {errors.form && (
+          <div className="auth-error-banner" role="alert">
+            <span>{errors.form}</span>
+          </div>
+        )}
 
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
           <div className="auth-form-two-col">
