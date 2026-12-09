@@ -1,17 +1,22 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { User, Mail, Phone, Lock, Eye, EyeOff, UserPlus } from 'lucide-react';
+import { User, Mail, Phone, Lock, Eye, EyeOff, UserPlus, X, FileText } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
-import { validateEmail, validatePassword } from '../utils/validation';
+import {
+  validateEmail,
+  validatePassword,
+  validatePhone,
+  validateUsername,
+} from '../utils/validation';
 
 function getPasswordStrength(password) {
   if (!password) return { score: 0, label: '', color: '#e2e8f0' };
   let score = 0;
-  if (password.length >= 6) score += 1;
-  if (/[A-Za-z]/.test(password) && /[0-9]/.test(password)) score += 1;
   if (password.length >= 8) score += 1;
+  if (/[A-Z]/.test(password) && /[a-zA-Z]/.test(password)) score += 1;
+  if (/[0-9]/.test(password)) score += 1;
   if (/[^A-Za-z0-9]/.test(password)) score += 1;
 
   if (score <= 1) return { score: 1, label: 'Weak', color: '#dc2626' };
@@ -38,17 +43,51 @@ export default function Signup() {
   const [focusedField, setFocusedField] = useState('none');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
+  const [showTermsModal, setShowTermsModal] = useState(false);
 
   const strength = useMemo(
     () => getPasswordStrength(formData.password),
     [formData.password]
   );
 
-  const updateField = (field, value) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    if (errors[field]) {
-      setErrors((prev) => ({ ...prev, [field]: '' }));
+  const validateSingleField = (field, value, nextFormData) => {
+    if (field === 'fullName') return validateUsername(value);
+    if (field === 'phone') return validatePhone(value);
+    if (field === 'email') return validateEmail(value);
+    if (field === 'password') return validatePassword(value, { checkStrength: true });
+    if (field === 'confirmPassword') {
+      if (!value) return 'Please confirm your password.';
+      if (nextFormData.password !== value) return 'Passwords do not match.';
+      return '';
     }
+    if (field === 'agreeTerms') {
+      return value ? '' : 'You must accept the Terms and Conditions to continue.';
+    }
+    return '';
+  };
+
+  const updateField = (field, value) => {
+    const nextFormData = { ...formData, [field]: value };
+    setFormData(nextFormData);
+    if (errors[field] || (field === 'password' && errors.confirmPassword)) {
+      setErrors((prev) => {
+        const updated = { ...prev, [field]: validateSingleField(field, value, nextFormData) };
+        if (field === 'password' && prev.confirmPassword) {
+          updated.confirmPassword = validateSingleField(
+            'confirmPassword',
+            nextFormData.confirmPassword,
+            nextFormData
+          );
+        }
+        return updated;
+      });
+    }
+  };
+
+  const handleFieldBlur = (field) => {
+    setFocusedField('none');
+    const errMsg = validateSingleField(field, formData[field], formData);
+    setErrors((prev) => ({ ...prev, [field]: errMsg }));
   };
 
   const handleSubmit = async (e) => {
@@ -56,22 +95,14 @@ export default function Signup() {
     const nextErrors = {};
 
     const trimmedUsername = formData.fullName.trim();
-    if (!trimmedUsername) {
-      nextErrors.fullName = 'Username is required.';
-    } else if (trimmedUsername.length < 2) {
-      nextErrors.fullName = 'Username must be at least 2 characters.';
-    } else if (!/^[a-zA-Z0-9_@+.-]+$/.test(trimmedUsername)) {
-      nextErrors.fullName = 'Username may only contain letters, numbers, and @/./+/-/_.';
-    }
+    const usernameErr = validateUsername(trimmedUsername);
+    if (usernameErr) nextErrors.fullName = usernameErr;
 
     const emailErr = validateEmail(formData.email);
     if (emailErr) nextErrors.email = emailErr;
 
-    if (!formData.phone.trim()) {
-      nextErrors.phone = 'Phone number is required.';
-    } else if (!/^[+\d\s()-]{7,18}$/.test(formData.phone.trim())) {
-      nextErrors.phone = 'Please enter a valid phone number.';
-    }
+    const phoneErr = validatePhone(formData.phone);
+    if (phoneErr) nextErrors.phone = phoneErr;
 
     const passErr = validatePassword(formData.password, { checkStrength: true });
     if (passErr) nextErrors.password = passErr;
@@ -95,15 +126,15 @@ export default function Signup() {
     setIsSubmitting(true);
     const result = await register({
       username: trimmedUsername,
-      email: formData.email,
-      phone: formData.phone,
+      email: formData.email.trim(),
+      phone: formData.phone.trim(),
       password: formData.password,
       confirmPassword: formData.confirmPassword,
     });
     setIsSubmitting(false);
 
     if (!result.success) {
-      setErrors({ email: result.error });
+      setErrors((prev) => ({ ...prev, email: result.error }));
       showNotification(result.error, 'error');
       return;
     }
@@ -157,7 +188,7 @@ export default function Signup() {
                   placeholder="Choose a username"
                   value={formData.fullName}
                   onFocus={() => setFocusedField('fullName')}
-                  onBlur={() => setFocusedField('none')}
+                  onBlur={() => handleFieldBlur('fullName')}
                   onChange={(e) => updateField('fullName', e.target.value)}
                 />
               </div>
@@ -174,11 +205,15 @@ export default function Signup() {
                   id="signup-phone"
                   type="tel"
                   className={`form-input has-left-icon ${errors.phone ? 'error' : ''}`}
-                  placeholder="Phone number"
+                  placeholder="10-digit mobile (6-9...)"
+                  maxLength={10}
+                  inputMode="numeric"
                   value={formData.phone}
                   onFocus={() => setFocusedField('phone')}
-                  onBlur={() => setFocusedField('none')}
-                  onChange={(e) => updateField('phone', e.target.value)}
+                  onBlur={() => handleFieldBlur('phone')}
+                  onChange={(e) =>
+                    updateField('phone', e.target.value.replace(/\D/g, '').slice(0, 10))
+                  }
                 />
               </div>
               {errors.phone && <span className="form-error">{errors.phone}</span>}
@@ -198,7 +233,7 @@ export default function Signup() {
                 placeholder="Enter your email address"
                 value={formData.email}
                 onFocus={() => setFocusedField('email')}
-                onBlur={() => setFocusedField('none')}
+                onBlur={() => handleFieldBlur('email')}
                 onChange={(e) => updateField('email', e.target.value)}
               />
             </div>
@@ -218,10 +253,10 @@ export default function Signup() {
                   className={`form-input has-left-icon has-right-icon ${
                     errors.password ? 'error' : ''
                   }`}
-                  placeholder="Min. 6 chars"
+                  placeholder="Min. 8 chars (A-Z, a-z, 0-9)"
                   value={formData.password}
                   onFocus={() => setFocusedField('password')}
-                  onBlur={() => setFocusedField('none')}
+                  onBlur={() => handleFieldBlur('password')}
                   onChange={(e) => updateField('password', e.target.value)}
                 />
                 <button
@@ -252,7 +287,7 @@ export default function Signup() {
                   placeholder="Confirm password"
                   value={formData.confirmPassword}
                   onFocus={() => setFocusedField('confirmPassword')}
-                  onBlur={() => setFocusedField('none')}
+                  onBlur={() => handleFieldBlur('confirmPassword')}
                   onChange={(e) => updateField('confirmPassword', e.target.value)}
                 />
                 <button
@@ -303,7 +338,24 @@ export default function Signup() {
                 checked={formData.agreeTerms}
                 onChange={(e) => updateField('agreeTerms', e.target.checked)}
               />
-              <span>I agree to the Terms and Conditions</span>
+              <span>
+                I agree to the{' '}
+                <button
+                  type="button"
+                  className="auth-link"
+                  onClick={() => setShowTermsModal(true)}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    padding: 0,
+                    font: 'inherit',
+                    cursor: 'pointer',
+                    textDecoration: 'underline',
+                  }}
+                >
+                  Terms and Conditions
+                </button>
+              </span>
             </label>
             {errors.agreeTerms && (
               <span className="form-error">{errors.agreeTerms}</span>
@@ -336,6 +388,139 @@ export default function Signup() {
           </Link>
         </p>
       </div>
+
+      {showTermsModal && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="terms-modal-title"
+          onClick={() => setShowTermsModal(false)}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            backgroundColor: 'rgba(15, 23, 42, 0.55)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '1rem',
+            zIndex: 1000,
+          }}
+        >
+          <div
+            className="auth-card"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              maxWidth: '560px',
+              width: '100%',
+              maxHeight: '85vh',
+              overflowY: 'auto',
+              padding: '1.5rem',
+              position: 'relative',
+            }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: '1rem',
+                borderBottom: '1px solid var(--border-color, #e2e8f0)',
+                paddingBottom: '0.75rem',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <FileText size={20} color="#2563eb" />
+                <h3 id="terms-modal-title" style={{ margin: 0, fontSize: '1.15rem' }}>
+                  Terms and Conditions — Personal Expense Tracker
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowTermsModal(false)}
+                aria-label="Close Terms and Conditions"
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  padding: '0.25rem',
+                  color: 'inherit',
+                }}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '0.85rem',
+                fontSize: '0.9rem',
+                lineHeight: 1.55,
+                color: 'var(--text-secondary, #334155)',
+              }}
+            >
+              <p style={{ margin: 0 }}>
+                <strong>1. Application Purpose:</strong> Personal Expense Tracker helps
+                you record daily expenses, configure monthly budgets, view category
+                breakdowns, and monitor overspending alerts for personal money
+                management.
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong>2. Account &amp; Security:</strong> You are responsible for
+                keeping your username, password, and 6-digit OTP verification codes
+                confidential. Passwords are stored using secure cryptographic hashing.
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong>3. Data &amp; Privacy:</strong> Your profile, expense entries, and
+                monthly budget records are stored securely in our database solely to
+                deliver your dashboard, analytics, and account recovery features. We do
+                not sell or share your financial data with third parties.
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong>4. Acceptable Use:</strong> You agree to provide accurate
+                registration details and not misuse authentication, OTP email delivery,
+                or API endpoints.
+              </p>
+              <p style={{ margin: 0 }}>
+                <strong>5. Informational Disclaimer:</strong> Budget calculations and
+                spending insights are provided for personal tracking only and do not
+                constitute professional financial, accounting, or tax advice.
+              </p>
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                gap: '0.75rem',
+                marginTop: '1.25rem',
+                paddingTop: '0.75rem',
+                borderTop: '1px solid var(--border-color, #e2e8f0)',
+              }}
+            >
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => setShowTermsModal(false)}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  updateField('agreeTerms', true);
+                  setShowTermsModal(false);
+                }}
+              >
+                Accept &amp; Continue
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </AuthLayout>
   );
 }

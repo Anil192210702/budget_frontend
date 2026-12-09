@@ -8,6 +8,33 @@ export const EXPENSE_CATEGORIES = [
 ];
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_REGEX = /^[A-Za-z0-9_-]+$/;
+const PHONE_REGEX = /^[6-9]\d{9}$/;
+
+export function validateUsername(username) {
+  const cleaned = (username || '').trim();
+  if (!cleaned) {
+    return 'Username is required.';
+  }
+  if (cleaned.length < 2) {
+    return 'Username must be at least 2 characters.';
+  }
+  if (!USERNAME_REGEX.test(cleaned)) {
+    return 'Username can only contain letters, numbers, underscores (_), and hyphens (-).';
+  }
+  return '';
+}
+
+export function validatePhone(phone) {
+  const cleaned = (phone || '').trim();
+  if (!cleaned) {
+    return 'Phone number is required.';
+  }
+  if (!PHONE_REGEX.test(cleaned)) {
+    return 'Phone number must be 10 digits and start with 6, 7, 8, or 9.';
+  }
+  return '';
+}
 
 export function validateEmail(email) {
   if (!email || !email.trim()) {
@@ -24,11 +51,17 @@ export function validatePassword(password, { checkStrength = false } = {}) {
     return 'Password is required.';
   }
   if (checkStrength) {
-    if (password.length < 6) {
-      return 'Password must be at least 6 characters long.';
+    if (password.length < 8) {
+      return 'Password must be at least 8 characters long.';
     }
-    if (!/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
-      return 'Password must include at least one letter and one number.';
+    if (!/[A-Za-z]/.test(password)) {
+      return 'Password must include at least one letter.';
+    }
+    if (!/[A-Z]/.test(password)) {
+      return 'Password must include at least one uppercase letter.';
+    }
+    if (!/[0-9]/.test(password)) {
+      return 'Password must include at least one number.';
     }
   }
   return '';
