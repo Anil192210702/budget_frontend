@@ -2,7 +2,7 @@ import axios from 'axios';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
-  'https://budget-backend-1-kgvc.onrender.com/api';
+  'https://budget-backend-1-kgvc.onrender.com/api'|| 'http://127.0.0.1:8000/api';;
 
 const TOKEN_STORAGE_KEY = 'student_budget_tokens';
 
